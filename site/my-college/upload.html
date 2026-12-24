@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分享课程资料 · {{site.name}}</title>
+<meta name="description" content="{{site.description}}">
+<meta name="theme-color" content="#1c3741">
+<link rel="icon" href="{{site.logo}}">
+<link rel="stylesheet" href="/assets/app.css">
+<link id="upload-css" rel="stylesheet" href="/assets/site/upload.css">
+</head>
+<body data-page="upload">
+<header id="top" class="top"></header>
+<main id="upload-main"><div class="wrap upload-page">
+  <div class="upload-heading">
+    <a class="upload-back" href="/browse">‹ 返回课程目录</a>
+    <h1>分享课程资料</h1>
+    <p>把课件、笔记和往年试卷，留给需要的同学。</p>
+  </div>
+  <div id="gate" aria-live="polite"></div>
+  <div id="draftnote" hidden></div>
+  <div id="form" hidden>
+    <div class="upload-sheet">
+      <section class="upload-section upload-add" aria-labelledby="add-heading">
+        <div class="upload-section-head"><h2 id="add-heading"><span class="upload-step">1</span>添加文件</h2><button id="local-demo" class="upload-text-button" type="button" hidden>试用本地示例</button></div>
+        <label class="drop upload-drop" id="drop">
+          <input type="file" id="file" multiple aria-label="选择要分享的文件">
+          <span class="upload-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span>
+          <b>拖入文件，或<span>点击选择</span></b>
+          <span class="upload-drop-help">课件、试卷、笔记、实验资料都可以，一次可选多个</span>
+          <span id="droptip" class="upload-limit"></span>
+        </label>
+        <p id="local-demo-note" class="upload-local-note" hidden>本地示例仅供体验界面，不含真实课程资料，也不会上传。</p>
+      </section>
+
+      <section class="upload-section upload-course" aria-labelledby="course-heading">
+        <div class="upload-section-head"><h2 id="course-heading"><span class="upload-step">2</span>确认所属课程</h2><span class="upload-section-hint">同一门课，选一次就好</span></div>
+        <div id="nodepick">
+          <a class="upload-browse-course" href="/browse?pick=1" id="browsepick">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+            <span><b>浏览课程目录</b><small>按年级、学期找到已有课程并选择</small></span>
+            <span class="upload-browse-arrow" aria-hidden="true">›</span>
+          </a>
+          <div class="field suggest">
+            <label for="nq" class="sr-only">搜索所属课程</label>
+            <input class="input" id="nq" name="course" placeholder="也可以输入课程名称或拼音首字母搜索…" autocomplete="off" aria-controls="ns" aria-autocomplete="list">
+            <ul id="ns" hidden></ul>
+          </div>
+          <div class="upload-course-links"><button class="upload-text-button" id="useinbox" type="button">暂不确定，交给审核员整理</button><span class="grow"></span><button class="upload-text-button" id="newcourse" type="button">目录里没有？新增课程</button></div>
+        </div>
+        <div id="coursenew" hidden>
+          <div class="fields-2">
+            <label class="field"><span>课程类别 <em>*</em></span><select class="input" id="nc_sec"></select></label>
+            <label class="field"><span>开课学院 / 分组 <em>*</em></span><select class="input" id="nc_parent"></select></label>
+            <label class="field"><span>课程名称 <em>*</em></span><input class="input" id="nc_name" name="new_course" maxlength="60" autocomplete="off"></label>
+            <label class="field"><span>适用层次</span><select class="input" id="nc_level"><option value="0">本科</option><option value="2">研究生</option><option value="3">本研都有</option></select></label>
+          </div>
+          <div class="row"><button class="btn sm primary" id="nc_go" type="button">创建课程</button><a href="#" id="backpick">返回搜索</a><span class="small muted">新课程将由审核员确认。</span></div>
+        </div>
+        <div class="picked" id="picked" hidden></div>
+      </section>
+
+      <section class="upload-section upload-files" id="files-section" hidden aria-labelledby="files-heading">
+        <div class="upload-section-head"><div><h2 id="files-heading">待分享的文件 <span id="file-count">0</span></h2><p id="recognition-summary" class="upload-section-hint" aria-live="polite"></p></div><button id="add-more" class="upload-text-button" type="button">＋ 继续添加</button></div>
+        <details id="bulk" class="upload-bulk" hidden>
+          <summary>批量设置<span id="bulk-count"></span></summary>
+          <div class="bulkbar">
+            <label class="upload-check"><input type="checkbox" id="b_all" checked>全选待传文件</label>
+            <div class="upload-bulk-fields">
+              <label>资料类型<select class="input" id="b_type"><option value="">保持原设置</option></select></label>
+              <label>年份<select class="input" id="b_year"><option value="">保持原设置</option></select></label>
+              <label>学期<select class="input" id="b_term"><option value="">保持原设置</option><option>秋</option><option>春</option><option>暑</option></select></label>
+              <label>卷别<select class="input" id="b_paper"><option value="">保持原设置</option><option>A卷</option><option>B卷</option><option>C卷</option></select></label>
+              <label>适用专业<input class="input" id="b_major" maxlength="20" placeholder="选填…" autocomplete="off"></label>
+              <label class="upload-check"><input type="checkbox" id="b_ans">标记为含答案</label>
+            </div>
+            <div class="row"><button class="btn sm primary" id="b_apply" type="button">应用到选中文件</button><button class="btn sm" id="b_node" type="button">更改选中文件的课程</button></div>
+          </div>
+        </details>
+        <button type="button" class="upload-text-button" id="guess-all" hidden>按文件名调整所有有冲突的课程</button>
+        <div class="frows" id="rows"></div>
+      </section>
+
+      <details class="upload-section upload-album" id="albumcard" hidden>
+        <summary><span>整理成合集<span class="upload-optional">选填</span></span><span class="upload-section-hint">适合整套课件、连续笔记</span></summary>
+        <div class="upload-details-body">
+          <p class="small muted">同一门课的一套资料可以合成一行展示，方便按顺序阅读和整套下载。</p>
+          <label class="field"><span class="sr-only">选择合集</span><select class="input" id="al_pick"><option value="">不放进合集</option></select></label>
+          <div class="fields-3" id="al_new" hidden>
+            <label class="field"><span>合集名称 <em>*</em></span><input class="input" id="al_title" maxlength="40" placeholder="例如，第 1–12 章课件…" autocomplete="off"></label>
+            <label class="field"><span>来源（选填）</span><input class="input" id="al_source" maxlength="60" placeholder="例如，同学整理…" autocomplete="off"></label>
+            <label class="field"><span>年份（选填）</span><input class="input" id="al_year" maxlength="20" placeholder="例如，2024…" autocomplete="off"></label>
+          </div>
+          <p class="small muted" id="al_tip"></p>
+        </div>
+      </details>
+    </div>
+
+    <div id="status" aria-live="polite"></div>
+    <div class="progress" id="prog" hidden role="progressbar" aria-label="文件上传进度" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <div class="upload-submit-bar"><div><b id="submit-summary">还没有添加文件</b><span class="small muted" id="hint"></span></div><button class="btn primary lg" id="submit" type="button">提交资料</button></div>
+  </div>
+</div></main>
+<footer id="foot" class="foot"></footer>
+<script type="module" src="/assets/pages/upload.js"></script>
+</body>
+</html>
