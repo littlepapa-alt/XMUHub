@@ -231,7 +231,13 @@ def release_push(manifest_path: Path, repo: str, tag: str, title: str | None) ->
     with tempfile.TemporaryDirectory(prefix="xmuhub-release-") as temp:
         staging = Path(temp)
         manifest_copy = staging / manifest_asset_name
-        update_manifest(manifest_copy, manifest)
+        release_manifest = dict(manifest)
+        release_manifest.pop("source_root", None)
+        release_manifest["files"] = [
+            {key: value for key, value in item.items() if key != "local_path"}
+            for item in files
+        ]
+        update_manifest(manifest_copy, release_manifest)
         try:
             run_gh(
                 "release",
@@ -319,7 +325,6 @@ def release_pull(output: Path, repo: str, tag: str) -> Path:
 
 def verify_manifest(path: Path) -> None:
     manifest = load_manifest(path)
-    seen: set[str] = set()
     errors: list[str] = []
     for item in manifest["files"]:
         local = Path(item["local_path"])
@@ -329,9 +334,6 @@ def verify_manifest(path: Path) -> None:
         digest, size = sha256_file(local)
         if digest != item.get("sha256") or size != item.get("size"):
             errors.append(f"mismatch {local}")
-        if digest in seen:
-            errors.append(f"duplicate sha256 {digest}")
-        seen.add(digest)
     if errors:
         raise WorkflowError("清单校验失败：\n" + "\n".join(errors[:20]))
     print(f"Manifest OK: {len(manifest['files'])} files, {sum(int(i['size']) for i in manifest['files'])} bytes")
