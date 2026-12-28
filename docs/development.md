@@ -111,6 +111,10 @@ python scripts/import_archive.py 资料库备份.zip --base https://<你的域�
 
 导入进度保存在压缩包旁边，中断后重新运行会从断点继续。
 
+## GitHub 收件与 COS 发布
+
+协作资料可以先存入私有 GitHub Releases，再由本机校验后直传网站的 COS。详细流程和脚本用法见 [github-material-workflow.md](github-material-workflow.md)。脚本是 `scripts/github_materials.py`，它不会让资料字节经过网站服务器。
+
 ## MCP 与个人令牌
 
 登录后在「我的」页面创建个人令牌（`xmh_…`，只显示一次，可随时删除）。令牌以本人身份和权限访问：
